@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0e1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Remedios">
+<title>Mis Remedios</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e1117;--surf:#181d27;--surf2:#1f2535;--border:#2a3248;
+  --accent:#1D9E75;--accent2:#7F77DD;--warn:#EF9F27;--danger:#E24B4A;
+  --text:#e8eaf0;--muted:#6b7898;--green:#68d391;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Sora',sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--border);background:var(--surf);position:sticky;top:0;z-index:10}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-pill{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.clock{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);background:rgba(29,158,117,.12);padding:3px 10px;border-radius:20px;border:1px solid rgba(29,158,117,.25)}
+.privacy{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border)}
+.tab{flex:1;padding:11px 4px;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.section{display:none;padding:14px 16px;flex:1;overflow-y:auto}
+.section.active{display:block}
+.prog-wrap{background:var(--surf2);border-radius:20px;height:5px;margin:10px 0 4px;overflow:hidden}
+.prog{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .4s}
+.prog-txt{font-size:11px;color:var(--muted);margin-bottom:14px}
+.tg-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.tg-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.rcard{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:opacity .2s;position:relative;overflow:hidden}
+.rcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rc,var(--accent))}
+.rcard.done{opacity:.4}
+.rcard.done .rname{text-decoration:line-through}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--rc,var(--accent));background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:transparent}
+.rcard.done .chk{background:var(--green);border-color:var(--green);color:#fff}
+.rinfo{flex:1;min-width:0}
+.rname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta{font-size:11px;color:var(--muted);margin-top:2px}
+.rtbadge{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);background:rgba(29,158,117,.12);padding:2px 8px;border-radius:6px;flex-shrink:0}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px;line-height:1.7}
+.empty .ei{font-size:40px;margin-bottom:10px}
+.notif-bar{background:rgba(239,159,39,.1);border:1px solid rgba(239,159,39,.3);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--warn)}
+.notif-bar button{margin-left:auto;padding:5px 10px;border-radius:6px;border:none;background:var(--warn);color:#1a1a1a;font-family:'Sora',sans-serif;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;margin-top:13px}
+input,select,textarea{width:100%;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Sora',sans-serif;font-size:13px;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:var(--accent)}
+select option{background:var(--surf2)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cdot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border .15s}
+.cdot.sel{border-color:#fff;transform:scale(1.2)}
+.te{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.te input{flex:1}
+.rmbtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--surf2);color:var(--danger);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.add-t{width:100%;padding:8px;border-radius:8px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;cursor:pointer;margin-top:4px;transition:all .2s}
+.add-t:hover{border-color:var(--accent);color:var(--accent)}
+.days-row{display:flex;gap:4px;margin-top:4px}
+.daybtn{flex:1;padding:8px 2px;border-radius:7px;border:1px solid var(--border);background:var(--surf2);color:var(--muted);font-family:'Sora',sans-serif;font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s}
+.daybtn.on{background:rgba(29,158,117,.15);border-color:var(--accent);color:var(--accent)}
+.btnprim{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;transition:opacity .2s,transform .1s}
+.btnprim:active{opacity:.85;transform:scale(.98)}
+.mli{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.mdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.mli .mi{flex:1;min-width:0}
+.mli .mn{font-size:13px;font-weight:600}
+.mli .ms{font-size:11px;color:var(--muted);margin-top:1px}
+.btndanger{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:6px 10px;border-radius:7px;font-family:'Sora',sans-serif;font-size:11px;cursor:pointer}
+.hitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.hitem:last-child{border-bottom:none}
+.hd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ht{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto}
+.sec-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-row">
+      <div class="logo">
+        <div class="logo-pill">💊</div>
+        <h1>Mis Remedios</h1>
+      </div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+    <div class="privacy">🔒 100% local · sin internet · sin datos personales</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('hoy',this)">Hoy</button>
+    <button class="tab" onclick="showTab('add',this)">+ Agregar</button>
+    <button class="tab" onclick="showTab('cfg',this)">Mis meds</button>
+  </div>
+
+  <div class="section active" id="tab-hoy">
+    <div id="notif-bar"></div>
+    <span style="font-size:12px;color:var(--muted)" id="today-date"></span>
+    <div class="prog-wrap"><div class="prog" id="prog" style="width:0%"></div></div>
+    <div class="prog-txt" id="prog-txt"></div>
+    <div id="today-list"></div>
+  </div>
+
+  <div class="section" id="tab-add">
+    <label>Nombre del remedio</label>
+    <input type="text" id="f-name" placeholder="Ej: Metformina 500mg">
+    <label>Dosis / instrucciones</label>
+    <input type="text" id="f-dose" placeholder="Ej: 1 comprimido con comida">
+    <label>Horarios</label>
+    <div id="times-list">
+      <div class="te"><input type="time" value="08:00"><button class="rmbtn" onclick="rmTime(this)">×</button></div>
+    </div>
+    <button class="add-t" onclick="addTime()">+ Agregar horario</button>
+    <label>Días</label>
+    <div class="days-row" id="days-row">
+      <button class="daybtn on" data-d="0">L</button>
+      <button class="daybtn on" data-d="1">M</button>
+      <button class="daybtn on" data-d="2">X</button>
+      <button class="daybtn on" data-d="3">J</button>
+      <button class="daybtn on" data-d="4">V</button>
+      <button class="daybtn on" data-d="5">S</button>
+      <button class="daybtn on" data-d="6">D</button>
+    </div>
+    <label>Color</label>
+    <div class="color-row" id="cpick">
+      <div class="cdot sel" data-c="#1D9E75" style="background:#1D9E75"></div>
+      <div class="cdot" data-c="#7F77DD" style="background:#7F77DD"></div>
+      <div class="cdot" data-c="#EF9F27" style="background:#EF9F27"></div>
+      <div class="cdot" data-c="#E24B4A" style="background:#E24B4A"></div>
+      <div class="cdot" data-c="#378ADD" style="background:#378ADD"></div>
+      <div class="cdot" data-c="#D4537E" style="background:#D4537E"></div>
+      <div class="cdot" data-c="#639922" style="background:#639922"></div>
+    </div>
+    <label>Notas (opcional)</label>
+    <input type="text" id="f-notes" placeholder="Ej: Tomar con agua">
+    <button class="btnprim" onclick="saveMed()">Guardar medicamento</button>
+    <div style="height:30px"></div>
+  </div>
+
+  <div class="section" id="tab-cfg">
+    <div class="sec-title">Medicamentos guardados</div>
+    <div id="med-list"></div>
+    <div style="margin-top:20px">
+      <div class="tg-label">Historial reciente</div>
+      <div id="hist-list"></div>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+</div>
+
+<script>
+let meds=JSON.parse(localStorage.getItem('remed_meds')||'[]');
+let log=JSON.parse(localStorage.getItem('remed_log')||'{}');
+let hist=JSON.parse(localStorage.getItem('remed_hist')||'[]');
+let selColor='#1D9E75';
+let fired={};
+
+function save(){
+  localStorage.setItem('remed_meds',JSON.stringify(meds));
+  localStorage.setItem('remed_log',JSON.stringify(log));
+  localStorage.setItem('remed_hist',JSON.stringify(hist));
+}
+
+function cleanLog(){
+  const t=new Date().toDateString();
+  if(log._d!==t){log={_d:t};save();}
+}
+
+function p2(n){return String(n).padStart(2,'0');}
+
+function init(){
+  cleanLog();
+  updateClock();
+  setInterval(updateClock,1000);
+  setInterval(checkAlarms,30000);
+  setTimeout(checkAlarms,2000);
+  renderToday();
+  setupNotif();
+  setupColorPick();
+  setupDays();
+  const d=new Date();
+  const days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('today-date').textContent=days[d.getDay()]+', '+d.getDate()+' de '+months[d.getMonth()];
+}
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=p2(n.getHours())+':'+p2(n.getMinutes());
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='hoy')renderToday();
+  if(name==='cfg'){renderConfig();renderHist();}
+}
+
+function getTodayItems(){
+  const di=(new Date().getDay()+6)%7;
+  const now=new Date();
+  const nowM=now.getHours()*60+now.getMinutes();
+  const items=[];
+  meds.forEach(med=>{
+    if(!med.days.includes(di))return;
+    med.times.forEach(t=>{
+      const[h,m]=t.split(':').map(Number);
+      const tM=h*60+m;
+      const key=med.id+'_'+t;
+      items.push({med,time:t,tM,key,done:!!log[key]});
+    });
+  });
+  return items.sort((a,b)=>a.tM-b.tM);
+}
+
+function renderToday(){
+  const items=getTodayItems();
+  const el=document.getElementById('today-list');
+  if(!items.length){
+    el.innerHTML='<div class="empty"><div class="ei">✨</div><p>No tienes medicamentos para hoy.<br>Usa <strong>+ Agregar</strong> para comenzar.</p></div>';
+    document.getElementById('prog').style.width='0%';
+    document.getElementById('prog-txt').textContent='';
+    return;
+  }
+  const done=items.filter(i=>i.done).length;
+  const pct=Math.round(done/items.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=done+' de '+items.length+' tomado'+(done!==1?'s':'')+' hoy';
+  const groups={};
+  items.forEach(i=>{
+    const h=parseInt(i.time);
+    const p=h<12?'Mañana 🌅':h<18?'Tarde ☀️':'Noche 🌙';
+    (groups[p]=groups[p]||[]).push(i);
+  });
+  el.innerHTML='';
+  ['Mañana 🌅','Tarde ☀️','Noche 🌙'].forEach(p=>{
+    if(!groups[p])return;
+    const g=document.createElement('div');
+    g.innerHTML='<div class="tg-label">'+p+'</div>';
+    groups[p].forEach(i=>{
+      const c=document.createElement('div');
+      c.className='rcard'+(i.done?' done':'');
+      c.style.setProperty('--rc',i.med.color||'#1D9E75');
+      c.innerHTML='<button class="chk" onclick="toggle(\''+i.key+'\',this)" style="border-color:'+(i.med.color||'#1D9E75')+'">'+(i.done?'✓':'')+'</button>'
+        +'<div class="rinfo"><div class="rname">'+i.med.name+'</div>'
+        +'<div class="rmeta">'+(i.med.dose||'')+(i.med.notes?' · '+i.med.notes:'')+'</div></div>'
+        +'<div class="rtbadge">'+i.time+'</div>';
+      g.appendChild(c);
+    });
+    el.appendChild(g);
+  });
+}
+
+function toggle(key){
+  const now=new Date();
+  const ts=p2(now.getHours())+':'+p2(now.getMinutes());
+  if(log[key]){delete log[key];}
+  else{
+    log[key]=ts;
+    const mid=key.split('_')[0];
+    const med=meds.find(m=>m.id===mid);
+    if(med){
+      hist.unshift({name:med.name,color:med.color,time:ts,date:now.toDateString()});
+      if(hist.length>80)hist.pop();
+    }
+  }
+  save();renderToday();
+}
+
+function setupColorPick(){
+  document.querySelectorAll('.cdot').forEach(d=>{
+    d.addEventListener('click',()=>{
+      document.querySelectorAll('.cdot').forEach(x=>x.classList.remove('sel'));
+      d.classList.add('sel');selColor=d.dataset.c;
+    });
+  });
+}
+
+function setupDays(){
+  document.querySelectorAll('.daybtn').forEach(b=>{
+    b.addEventListener('click',()=>b.classList.toggle('on'));
+  });
+}
+
+function addTime(){
+  const l=document.getElementById('times-list');
+  const e=document.createElement('div');
+  e.className='te';
+  e.innerHTML='<input type="time" value="12:00"><button class="rmbtn" onclick="rmTime(this)">×</button>';
+  l.appendChild(e);
+}
+
+function rmTime(btn){
+  const l=document.getElementById('times-list');
+  if(l.children.length>1)btn.parentElement.remove();
+}
+
+function saveMed(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Ingresa el nombre del medicamento.');return;}
+  const times=Array.from(document.querySelectorAll('#times-list input[type=time]')).map(i=>i.value).filter(Boolean);
+  if(!times.length){alert('Agrega al menos un horario.');return;}
+  const days=Array.from(document.querySelectorAll('.daybtn.on')).map(b=>parseInt(b.dataset.d));
+  if(!days.length){alert('Selecciona al menos un día.');return;}
+  meds.push({
+    id:Date.now().toString(),
+    name,
+    dose:document.getElementById('f-dose').value.trim(),
+    times,days,
+    color:selColor,
+    notes:document.getElementById('f-notes').value.trim()
+  });
+  save();
+  document.getElementById('f-name').value='';
+  document.getElementById('f-dose').value='';
+  document.getElementById('f-notes').value='';
+  document.getElementById('times-list').innerHTML='<div class="te"><input type="time" value="08:00"><button class="rmbtn" onclick="rmTime(this)">×</button></div>';
+  document.querySelectorAll('.daybtn').forEach(b=>b.classList.add('on'));
+  showTab('hoy',document.querySelector('.tab'));
+}
+
+function renderConfig(){
+  const el=document.getElementById('med-list');
+  if(!meds.length){el.innerHTML='<div class="empty"><div class="ei">📋</div><p>Sin medicamentos aún.</p></div>';return;}
+  const dn=['L','M','X','J','V','S','D'];
+  el.innerHTML=meds.map(m=>
+    '<div class="mli"><div class="mdot" style="background:'+m.color+'"></div>'
+    +'<div class="mi"><div class="mn">'+m.name+'</div>'
+    +'<div class="ms">'+m.times.join(', ')+' · '+m.days.map(d=>dn[d]).join('')+(m.dose?' · '+m.dose:'')+'</div></div>'
+    +'<button class="btndanger" onclick="delMed(\''+m.id+'\')">Eliminar</button></div>'
+  ).join('');
+}
+
+function delMed(id){
+  if(!confirm('¿Eliminar este medicamento?'))return;
+  meds=meds.filter(m=>m.id!==id);save();renderConfig();renderToday();
+}
+
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(!hist.length){el.innerHTML='<div style="font-size:12px;color:var(--muted);padding:8px 0">Sin registros aún.</div>';return;}
+  const today=new Date().toDateString();
+  el.innerHTML=hist.slice(0,20).map(h=>{
+    const d=new Date(h.date);
+    const label=h.date===today?'Hoy':d.getDate()+'/'+(d.getMonth()+1);
+    return '<div class="hitem"><div class="hd" style="background:'+h.color+'"></div><span>'+h.name+'</span><span class="ht">'+h.time+' · '+label+'</span></div>';
+  }).join('');
+}
+
+function setupNotif(){
+  if('Notification' in window&&Notification.permission!=='granted'){
+    document.getElementById('notif-bar').innerHTML=
+      '<div class="notif-bar"><span style="font-size:16px">🔔</span>'
+      +'<span>Activa notificaciones para alertas a tiempo</span>'
+      +'<button onclick="askNotif()">Activar</button></div>';
+  }
+}
+
+function askNotif(){
+  Notification.requestPermission().then(p=>{
+    if(p==='granted')document.getElementById('notif-bar').innerHTML='';
+  });
+}
+
+function checkAlarms(){
+  if(Notification.permission!=='granted')return;
+  const now=new Date();
+  const nowKey=p2(now.getHours())+':'+p2(now.getMinutes());
+  const di=(now.getDay()+6)%7;
+  const today=now.toDateString();
+  meds.forEach(med=>{
+    if(!med.days.includes(di))return;
+    med.times.forEach(t=>{
+      const fkey=med.id+'_'+t+'_'+today;
+      if(t===nowKey&&!log[med.id+'_'+t]&&!fired[fkey]){
+        fired[fkey]=true;
+        new Notification('💊 Hora de tu remedio',{
+          body:med.name+(med.dose?' · '+med.dose:''),
+          icon:'icon-192.png'
+        });
+      }
+    });
+  });
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
